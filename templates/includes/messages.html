@@ -1,0 +1,15 @@
+{% if messages %}
+<div class="toast-container position-fixed top-0 end-0 p-3" aria-live="polite" aria-atomic="true" style="z-index:1100">
+  {% for message in messages %}
+  <div class="toast show spendly-toast" role="status" data-bs-delay="4500">
+    <div class="toast-header">
+      <span class="toast-dot {% if message.tags == 'success' %}toast-success{% elif message.tags == 'error' %}toast-error{% else %}toast-info{% endif %}"></span>
+      <strong class="me-auto">{% if message.tags == 'success' %}Success{% elif message.tags == 'error' %}Something needs attention{% else %}Spendly{% endif %}</strong>
+      <small class="text-muted">Just now</small>
+      <button type="button" class="btn-close ms-2" data-bs-dismiss="toast" aria-label="Close"></button>
+    </div>
+    <div class="toast-body">{{ message }}</div>
+  </div>
+  {% endfor %}
+</div>
+{% endif %}

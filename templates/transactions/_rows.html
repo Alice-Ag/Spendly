@@ -1,0 +1,12 @@
+{% for t in transactions %}
+<tr>
+  <td class="text-nowrap">{{ t.transaction_date|date:"d M Y" }}</td>
+  <td><strong>{{ t.description|default:"Untitled transaction" }}</strong></td>
+  <td>{{ t.category.name }}<div class="small text-muted">{{ t.payment_method }}</div></td>
+  <td><span class="type-pill {% if t.transaction_type == 'Income' %}type-income{% else %}type-expense{% endif %}">{{ t.transaction_type }}</span></td>
+  <td class="text-end {% if t.transaction_type == 'Income' %}amount-income{% else %}amount-expense{% endif %}">{% if t.transaction_type == 'Income' %}+{% else %}−{% endif %}₹{{ t.amount|floatformat:2 }}</td>
+  <td class="text-nowrap"><a class="btn btn-sm btn-soft" href="{% url 'transaction_edit' t.pk %}"><i class="bi bi-pencil"></i></a>
+    <form class="d-inline" method="post" action="{% url 'transaction_delete' t.pk %}" onsubmit="return confirm('Delete this transaction?')">{% csrf_token %}<button class="btn btn-sm btn-outline-danger" type="submit" aria-label="Delete"><i class="bi bi-trash"></i></button></form>
+  </td>
+</tr>
+{% empty %}<tr><td colspan="6"><div class="empty-state"><i class="bi bi-receipt"></i><h3>No transactions found</h3><p>Try changing your filters or add a transaction.</p></div></td></tr>{% endfor %}

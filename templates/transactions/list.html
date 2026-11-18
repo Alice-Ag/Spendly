@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block title %}Transactions · Spendly{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+  <div><p class="eyebrow mb-1">YOUR ACTIVITY</p><h1 class="h2 mb-1">Transactions</h1><p class="text-muted small mb-0">A clear view of every rupee coming in and going out.</p></div>
+  <a href="{% url 'recurring_list' %}" class="btn btn-soft"><i class="bi bi-arrow-repeat me-1"></i> Recurring</a>
+  <a href="{% url 'transaction_create' %}" class="btn btn-spendly"><i class="bi bi-plus-lg me-1"></i> Add transaction</a>
+</div>
+<div class="filter-panel mb-3">
+  <div class="row g-2 align-items-end">
+    <div class="col-xl-2 col-md-6"><label class="form-label small text-muted">Search</label><input id="q" class="form-control" value="{{ filters.q }}" placeholder="Search description"></div>
+    <div class="col-xl-2 col-md-6"><label class="form-label small text-muted">Type</label><select id="type" class="form-select"><option value="">All types</option><option value="Income" {% if filters.type == 'Income' %}selected{% endif %}>Income</option><option value="Expense" {% if filters.type == 'Expense' %}selected{% endif %}>Expense</option></select></div>
+    <div class="col-xl-2 col-md-6"><label class="form-label small text-muted">Category</label><select id="category" class="form-select"><option value="">All categories</option>{% for c in categories %}<option value="{{ c.id }}" {% if filters.category == c.id|stringformat:"s" %}selected{% endif %}>{{ c.name }} ({{ c.category_type }})</option>{% endfor %}</select></div>
+    <div class="col-xl-2 col-md-6"><label class="form-label small text-muted">Payment method</label><select id="payment_method" class="form-select"><option value="">All methods</option>{% for value,label in payment_methods %}<option value="{{ value }}" {% if filters.payment_method == value %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></div>
+    <div class="col-xl-1 col-md-6"><label class="form-label small text-muted">From</label><input id="start" type="date" class="form-control" value="{{ filters.start }}"></div>
+    <div class="col-xl-1 col-md-6"><label class="form-label small text-muted">To</label><input id="end" type="date" class="form-control" value="{{ filters.end }}"></div>
+    <div class="col-xl-1 col-md-6"><button id="clearFilters" class="btn btn-soft w-100" type="button" title="Clear filters"><i class="bi bi-arrow-counterclockwise"></i></button></div>
+  </div>
+</div>
+<div class="panel">
+  <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+    <div><h2 class="h5 mb-1">All transactions</h2><div class="summary-strip"><span><strong id="resultCount">{{ total_count }}</strong> records</span><span>Filtered amount<strong id="filteredTotal">₹{{ filtered_total|floatformat:2 }}</strong></span></div></div>
+    <div class="d-flex align-items-center gap-2"><label class="small text-muted" for="sort">Sort</label><select id="sort" class="form-select form-select-sm"><option value="-date" {% if current_sort == '-date' %}selected{% endif %}>Newest first</option><option value="date" {% if current_sort == 'date' %}selected{% endif %}>Oldest first</option><option value="-amount" {% if current_sort == '-amount' %}selected{% endif %}>Highest amount</option><option value="amount" {% if current_sort == 'amount' %}selected{% endif %}>Lowest amount</option><option value="category" {% if current_sort == 'category' %}selected{% endif %}>Category A–Z</option><option value="-category" {% if current_sort == '-category' %}selected{% endif %}>Category Z–A</option></select></div>
+  </div>
+  <div class="table-responsive"><table class="table align-middle"><thead><tr><th>Date</th><th>Description</th><th>Category / payment</th><th>Type</th><th class="text-end">Amount</th><th>Actions</th></tr></thead><tbody id="transactionRows">{% include "transactions/_rows.html" %}</tbody></table></div>
+  <div id="pagination">{% include "transactions/_pagination.html" %}</div>
+  <div id="filterStatus" class="small text-muted mt-2" aria-live="polite"></div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+(() => {
+ const ids=['q','type','category','payment_method','start','end','sort'];
+ const getParams=()=>{const p=new URLSearchParams();ids.forEach(id=>{const el=document.getElementById(id);if(el&&el.value)p.set(id,el.value)});return p};
+ let timer=null, controller=null;
+ async function load(url=null){
+   if(controller)controller.abort(); controller=new AbortController();
+   const params=getParams();
+   if(url){const requestedPage=new URL(url,location.origin).searchParams.get('page');if(requestedPage)params.set('page',requestedPage);}
+   else params.delete('page');
+   const status=document.getElementById('filterStatus'); status.textContent='Updating transactions…';
+   try{
+     const response=await fetch(`${location.pathname}?${params.toString()}`,{headers:{'X-Requested-With':'XMLHttpRequest'},signal:controller.signal});
+     if(!response.ok)throw new Error('Unable to load transactions');
+     const data=await response.json();
+     document.getElementById('transactionRows').innerHTML=data.rows_html;
+     document.getElementById('pagination').innerHTML=data.pagination_html;
+     document.getElementById('resultCount').textContent=data.count;
+     document.getElementById('filteredTotal').textContent='₹'+Number(data.total).toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2});
+     status.textContent='Results updated without reloading the page.';
+     history.replaceState({},'',`${location.pathname}?${params.toString()}`);
+   }catch(e){if(e.name!=='AbortError')status.textContent='Could not update results. Please try again.';}
+ }
+ ids.forEach(id=>{const el=document.getElementById(id);el.addEventListener(id==='q'?'input':'change',()=>{if(id==='q'){clearTimeout(timer);timer=setTimeout(()=>load(),250)}else load()})});
+ document.getElementById('clearFilters').addEventListener('click',()=>{ids.forEach(id=>{const el=document.getElementById(id);if(el)el.value=id==='sort'?'-date':''});load()});
+ document.getElementById('pagination').addEventListener('click',e=>{const a=e.target.closest('.page-link-ajax');if(a){e.preventDefault();load(a.href)}});
+})();
+</script>
+{% endblock %}

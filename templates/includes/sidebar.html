@@ -1,0 +1,33 @@
+<aside class="sidebar d-none d-lg-flex">
+  <a class="brand-lockup" href="{% url 'dashboard' %}"><span class="brand-mark"><i class="bi bi-wallet2"></i></span><span>spendly<span class="brand-period">.</span></span></a>
+  <div class="sidebar-label">WORKSPACE</div>
+  <nav class="sidebar-nav">
+    <a class="sidebar-link {% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}" href="{% url 'dashboard' %}"><i class="bi bi-grid-1x2"></i><span>Overview</span></a>
+    <a class="sidebar-link {% if request.resolver_match.url_name in 'transaction_list transaction_create transaction_edit' %}active{% endif %}" href="{% url 'transaction_list' %}"><i class="bi bi-arrow-left-right"></i><span>Transactions</span></a>
+    <a class="sidebar-link {% if request.resolver_match.url_name == 'category_list' %}active{% endif %}" href="{% url 'category_list' %}"><i class="bi bi-tags"></i><span>Categories</span></a>
+    <a class="sidebar-link {% if request.resolver_match.url_name == 'recurring_list' %}active{% endif %}" href="{% url 'recurring_list' %}"><i class="bi bi-arrow-repeat"></i><span>Recurring</span></a>
+    <a class="sidebar-link {% if request.resolver_match.url_name == 'goal_list' %}active{% endif %}" href="{% url 'goal_list' %}"><i class="bi bi-bullseye"></i><span>Savings goals</span></a>
+    <a class="sidebar-link {% if request.resolver_match.url_name in 'budget_list budget_history' %}active{% endif %}" href="{% url 'budget_list' %}"><i class="bi bi-pie-chart"></i><span>Budgets</span></a>
+  </nav>
+  <div class="sidebar-label sidebar-label-spaced">INSIGHTS</div>
+  <nav class="sidebar-nav"><a class="sidebar-link {% if request.resolver_match.url_name in 'export_csv export_pdf' %}active{% endif %}" href="{% url 'report_center' %}"><i class="bi bi-file-earmark-bar-graph"></i><span>Reports</span></a></nav>
+  <div class="sidebar-bottom">
+    <div class="sidebar-tip"><span class="tip-icon"><i class="bi bi-lightbulb"></i></span><strong>Small steps add up.</strong><p>Keep an eye on your spending and make every rupee count.</p></div>
+    <div class="sidebar-user"><span class="user-avatar">{{ user.username|first|upper }}</span><div class="sidebar-user-copy"><strong>{{ user.first_name|default:user.username }}</strong><small>Personal account</small></div><i class="bi bi-three-dots"></i></div>
+  </div>
+</aside>
+<div class="offcanvas offcanvas-start mobile-sidebar d-lg-none" tabindex="-1" id="mobileSidebar">
+  <div class="offcanvas-header"><a class="brand-lockup" href="{% url 'dashboard' %}"><span class="brand-mark"><i class="bi bi-wallet2"></i></span><span>spendly<span class="brand-period">.</span></span></a><button type="button" class="btn-close" data-bs-dismiss="offcanvas"></button></div>
+  <div class="offcanvas-body">
+    <div class="sidebar-label">WORKSPACE</div><nav class="sidebar-nav">
+      <a class="sidebar-link" href="{% url 'dashboard' %}"><i class="bi bi-grid-1x2"></i><span>Overview</span></a>
+      <a class="sidebar-link" href="{% url 'transaction_list' %}"><i class="bi bi-arrow-left-right"></i><span>Transactions</span></a>
+      <a class="sidebar-link" href="{% url 'category_list' %}"><i class="bi bi-tags"></i><span>Categories</span></a>
+      <a class="sidebar-link" href="{% url 'recurring_list' %}"><i class="bi bi-arrow-repeat"></i><span>Recurring</span></a>
+      <a class="sidebar-link" href="{% url 'goal_list' %}"><i class="bi bi-bullseye"></i><span>Savings goals</span></a>
+      <a class="sidebar-link" href="{% url 'budget_list' %}"><i class="bi bi-pie-chart"></i><span>Budgets</span></a>
+      <a class="sidebar-link" href="{% url 'report_center' %}"><i class="bi bi-file-earmark-bar-graph"></i><span>Reports</span></a>
+    </nav><hr>
+    <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="btn btn-outline-secondary w-100"><i class="bi bi-box-arrow-right me-2"></i>Log out</button></form>
+  </div>
+</div>
