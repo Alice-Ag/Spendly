@@ -10,7 +10,7 @@ The application provides a centralized workspace for managing personal finances,
 
 ## Features
 
-### 📊 Financial Dashboard
+### 📊  Financial Dashboard
 - View total income, expenses, and net balance.
 - Monitor average daily expenditure and savings rate.
 - Identify top spending categories.
