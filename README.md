@@ -8,6 +8,7 @@ The application provides a centralized workspace for managing personal finances,
 
 ---
 
+
 ## Features
 
 ### 📊  Financial Dashboard
