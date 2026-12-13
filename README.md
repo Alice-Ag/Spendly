@@ -1,6 +1,6 @@
 # Spendly – Personal Finance Management System
 
-**Take control of your money, one transaction at a time.**
+**Take control of your money.**
 
 Spendly is a Django-based personal finance management web application that helps users track income and expenses, manage budgets, monitor savings goals, and understand their spending habits through interactive dashboards and financial insights.
 
