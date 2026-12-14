@@ -180,14 +180,6 @@ python manage.py runserver
 
 ### 9. Open Spendly
 
-Visit:
-
-http://127.0.0.1:8000/
-
-To access Django Administration:
-
-http://127.0.0.1:8000/admin/
-
 ---
 
 ## 🗄️ Database
